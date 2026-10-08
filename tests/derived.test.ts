@@ -8,6 +8,7 @@ import {
 } from "../src/model/gameData";
 import {
   formatSchadenswurf,
+  getAttributModifikatoren,
   getAttributModifier,
   getAusweichen,
   getRang,
@@ -19,6 +20,7 @@ import {
   getZauberAttribut,
   isValidAttributVerteilung,
   parseBasisschwellen,
+  parseModifikatoren,
   parseSchadensausdruck,
 } from "../src/logic/derived";
 
@@ -52,7 +54,7 @@ function makeIndex(): GameDataIndex {
         attribut: "Praesenz",
         distanz: "unmittelbar",
         schaden: "W8 phy",
-        fuehrung: "einhändig",
+        führung: "einhändig",
         merkmal: "Schnell: ...",
         typ: "Primärwaffe",
         schadenstyp: "Physisch",
@@ -63,9 +65,20 @@ function makeIndex(): GameDataIndex {
         attribut: "Staerke",
         distanz: "unmittelbar",
         schaden: "W4 phy",
-        fuehrung: "einhändig",
+        führung: "einhändig",
         merkmal: "Schützend: +1 auf Rüstung",
         typ: "Sekundärwaffe",
+        schadenstyp: "Physisch",
+        rang: 1,
+      },
+      {
+        name: "Großschwert",
+        attribut: "Staerke",
+        distanz: "unmittelbar",
+        schaden: "W10 phy",
+        führung: "zweihändig",
+        merkmal: "Unhandlich: -1 auf Geschick",
+        typ: "Primärwaffe",
         schadenstyp: "Physisch",
         rang: 1,
       },
@@ -91,6 +104,20 @@ function makeIndex(): GameDataIndex {
         basiswert: 4,
         merkmal: "Sehr schwer: –2 auf Ausweichen; –1 auf Agilität",
         rang: 1,
+      },
+      {
+        name: "Bellamoi-Rüstung",
+        basisschwellen: "11 / 27",
+        basiswert: 5,
+        merkmal: "Vergoldet: +1 auf Präsenz",
+        rang: 3,
+      },
+      {
+        name: "Vollpanzer",
+        basisschwellen: "18 / 48",
+        basiswert: 8,
+        merkmal: "Schwierig: -1 auf alle Charakterattribute und auf Ausweichen",
+        rang: 4,
       },
     ],
     abstammungen: [],
@@ -182,6 +209,62 @@ describe("Ausruestungseffekte", () => {
     expect(getAttributModifier(c, "Agilitaet", index)).toBe(0);
   });
 
+  it("zieht Waffenmalus von Geschick ab", () => {
+    const c = char({
+      waffen: { primaer: "Großschwert", sekundaer: "", inventar: [] },
+      attribute: {
+        agilitaet: 0,
+        staerke: 1,
+        geschick: 2,
+        instinkt: 0,
+        praesenz: 0,
+        wissen: 0,
+      },
+    });
+    expect(getAttributModifier(c, "Geschick", index)).toBe(1);
+  });
+
+  it("addiert Ruestungsbonus auf Praesenz", () => {
+    const c = char({
+      ruestung: { name: "Bellamoi-Rüstung", markierteFelder: 0 },
+      attribute: {
+        agilitaet: 0,
+        staerke: 0,
+        geschick: 0,
+        instinkt: 0,
+        praesenz: 1,
+        wissen: 0,
+      },
+    });
+    expect(getAttributModifier(c, "Praesenz", index)).toBe(2);
+  });
+
+  it("zieht Vollpanzer von allen Attributen und Ausweichen ab", () => {
+    const c = char({
+      ruestung: { name: "Vollpanzer", markierteFelder: 0 },
+      attribute: {
+        agilitaet: 1,
+        staerke: 1,
+        geschick: 1,
+        instinkt: 1,
+        praesenz: 1,
+        wissen: 1,
+      },
+    });
+    expect(getAttributModifier(c, "Agilitaet", index)).toBe(0);
+    expect(getAttributModifier(c, "Wissen", index)).toBe(0);
+    expect(getAusweichen(c, index)).toBe(9);
+  });
+
+  it("liefert die Herkunft eines Modifikators fuer Tooltips", () => {
+    const c = char({
+      ruestung: { name: "Metallrüstung", markierteFelder: 0 },
+    });
+    expect(getAttributModifikatoren(c, "Agilitaet", index)).toEqual([
+      { ziel: "Agilitaet", wert: -1, quelle: "Metallrüstung" },
+    ]);
+  });
+
   it("addiert Schildbonus auf den Ruestungswert", () => {
     const value = getRuestungswert(
       char({
@@ -270,5 +353,62 @@ describe("Attributverteilung", () => {
         wissen: 2,
       }),
     ).toBe(false);
+  });
+});
+
+describe("Merkmal-Parsing", () => {
+  it("liest Ausweichen und Agilitaet aus Ruestungsmerkmalen", () => {
+    expect(
+      parseModifikatoren(
+        "Sehr schwer: -2 auf Ausweichen, -1 auf Agilität",
+        "Test",
+      ),
+    ).toEqual([
+      { ziel: "Ausweichen", wert: -2, quelle: "Test" },
+      { ziel: "Agilitaet", wert: -1, quelle: "Test" },
+    ]);
+  });
+
+  it("liest Ruestungswert und Ausweichen aus Waffenmerkmalen", () => {
+    expect(
+      parseModifikatoren(
+        "Barriere: +2 auf Rüstungswert, -1 auf Ausweichen",
+        "Barriere",
+      ),
+    ).toEqual([
+      { ziel: "Ruestungswert", wert: 2, quelle: "Barriere" },
+      { ziel: "Ausweichen", wert: -1, quelle: "Barriere" },
+    ]);
+  });
+
+  it("ignoriert Schadensboni ohne festen Wert", () => {
+    expect(
+      parseModifikatoren(
+        "Doppelwirkung: +1 auf Rüstungswert, +1 auf Schaden der Primärwaffe",
+        "Test",
+      ),
+    ).toEqual([{ ziel: "Ruestungswert", wert: 1, quelle: "Test" }]);
+  });
+
+  it("verteilt 'alle Charakterattribute' auf alle sechs Attribute", () => {
+    const result = parseModifikatoren(
+      "Schwierig: -1 auf alle Charakterattribute und auf Ausweichen",
+      "Vollpanzer",
+    );
+    expect(result.filter((m) => m.ziel === "Ausweichen")).toHaveLength(1);
+    for (const attribut of [
+      "Agilitaet",
+      "Staerke",
+      "Geschick",
+      "Instinkt",
+      "Praesenz",
+      "Wissen",
+    ]) {
+      expect(result).toContainEqual({
+        ziel: attribut,
+        wert: -1,
+        quelle: "Vollpanzer",
+      });
+    }
   });
 });

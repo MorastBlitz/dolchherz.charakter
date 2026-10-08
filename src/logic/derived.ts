@@ -4,12 +4,13 @@
  * Dieses Modul ist bewusst frei von Obsidian-Abhaengigkeiten und rein
  * funktional, damit es unit-getestet werden kann.
  */
-import type {
-  AttributName,
-  GameDataIndex,
-  Ruestung,
-  Subklasse,
-  Waffe,
+import {
+  ATTRIBUTE,
+  type AttributName,
+  type GameDataIndex,
+  type Ruestung,
+  type Subklasse,
+  type Waffe,
 } from "../model/gameData";
 import type {
   CharakterAttribute,
@@ -92,6 +93,21 @@ export function getUebung(char: CharakterDaten): number {
   return Math.max(0, Math.floor(char.uebung));
 }
 
+/** Ziel eines Ausruestungs- oder Charaktermodifikators. */
+export type ModifikatorZiel =
+  | "Ausweichen"
+  | "Ruestungswert"
+  | "Schadensschwellen"
+  | AttributName;
+
+/** Ein einzelner, zuordenbarer Modifikator mit seiner Herkunft. */
+export interface Modifikator {
+  ziel: ModifikatorZiel;
+  wert: number;
+  /** Anzeigename der Quelle, z. B. "Metallrüstung" oder "Fortschritt". */
+  quelle: string;
+}
+
 export interface RuestungEffekte {
   ausweichen: number;
   agilitaet: number;
@@ -111,16 +127,123 @@ function normalizeSigns(text: string): string {
   return text.replace(/[\u2013\u2014\u2212]/g, "-");
 }
 
-/** Liest "±N auf X" aus einem Merkmalstext. */
-function readSignedBonus(text: string, target: RegExp): number {
-  const match = normalizeSigns(text).match(
-    new RegExp(`([+-])\\s*(\\d+)\\s*(?:${target.source})`, "i"),
-  );
-  if (!match) {
-    return 0;
+/**
+ * Uebersetzt die Zielangabe eines Merkmalstextes in ein Modifikatorziel.
+ * Gibt "ALLE" zurueck, wenn saemtliche Charakterattribute betroffen sind.
+ */
+function modifikatorZiel(text: string): ModifikatorZiel | "ALLE" | null {
+  const lower = text.toLowerCase();
+  if (lower.includes("charakterattribut") || lower.includes("alle attribut")) {
+    return "ALLE";
   }
-  const value = Number.parseInt(match[2], 10);
-  return match[1] === "-" ? -value : value;
+  if (lower.includes("ausweichen")) return "Ausweichen";
+  if (lower.includes("rüstung")) return "Ruestungswert";
+  if (lower.includes("schadensschwell")) return "Schadensschwellen";
+  for (const attribut of ATTRIBUTE) {
+    if (lower.includes(ATTRIBUT_LABEL[attribut].toLowerCase())) {
+      return attribut;
+    }
+  }
+  return null;
+}
+
+/**
+ * Liest alle "±N auf X" Angaben eines Merkmalstextes aus.
+ *
+ * Bewusst eng gefasst: Nur eine Vorzeichen-Zahl-Kombination direkt vor "auf"
+ * zaehlt. Formulierungen wie "Vorteil auf", "Wurf auf" oder "Bonus auf Schaden"
+ * werden dadurch nicht faelschlich als feste Werte interpretiert.
+ */
+export function parseModifikatoren(
+  merkmal: string,
+  quelle: string,
+): Modifikator[] {
+  const text = normalizeSigns(merkmal ?? "");
+  const ergebnis: Modifikator[] = [];
+  const regex = /([+-])\s*(\d+)\s+auf\s+([^,.;]+)/gi;
+  let treffer: RegExpExecArray | null;
+
+  while ((treffer = regex.exec(text)) !== null) {
+    const vorzeichen = treffer[1] === "-" ? -1 : 1;
+    const wert = vorzeichen * Number.parseInt(treffer[2], 10);
+    const ziel = modifikatorZiel(treffer[3]);
+    if (!ziel) continue;
+
+    if (ziel === "ALLE") {
+      for (const attribut of ATTRIBUTE) {
+        ergebnis.push({ ziel: attribut, wert, quelle });
+      }
+      ergebnis.push({ ziel: "Ausweichen", wert, quelle });
+    } else {
+      ergebnis.push({ ziel, wert, quelle });
+    }
+  }
+
+  return ergebnis;
+}
+
+/** Modifikatoren der aktiven Ruestung und der gefuehrten Waffen. */
+export function getAusrueustungsModifikatoren(
+  char: CharakterDaten,
+  index: GameDataIndex,
+): Modifikator[] {
+  const ergebnis: Modifikator[] = [];
+
+  const ruestung = getRuestung(char, index);
+  if (ruestung) {
+    ergebnis.push(...parseModifikatoren(ruestung.merkmal, ruestung.name));
+  }
+
+  for (const slot of ["primaer", "sekundaer"] as const) {
+    const waffe = getWaffe(char, index, slot);
+    if (waffe) {
+      ergebnis.push(...parseModifikatoren(waffe.merkmal, waffe.name));
+    }
+  }
+
+  return ergebnis;
+}
+
+/**
+ * Alle wertveraendernden Modifikatoren des Charakters.
+ *
+ * Enthaelt Ausruestungseffekte sowie dauerhafte Charakterboni (z. B. Ausweichen
+ * aus Fortschritten). Die Reihenfolge ist Ruestung, Waffen, Charakter.
+ */
+export function getModifikatoren(
+  char: CharakterDaten,
+  index: GameDataIndex,
+): Modifikator[] {
+  const ergebnis = getAusrueustungsModifikatoren(char, index);
+  if (char.ausweichenBonus) {
+    ergebnis.push({
+      ziel: "Ausweichen",
+      wert: char.ausweichenBonus,
+      quelle: "Fortschritt/Herkunft",
+    });
+  }
+  return ergebnis;
+}
+
+/** Summiert die Werte aller Modifikatoren eines Ziels. */
+export function summiereModifikatoren(
+  modifikatoren: Modifikator[],
+  ziel: ModifikatorZiel,
+): number {
+  return modifikatoren
+    .filter((modifikator) => modifikator.ziel === ziel)
+    .reduce((summe, modifikator) => summe + modifikator.wert, 0);
+}
+
+/** Alle auf ein Attribut wirkenden Modifikatoren. */
+export function getAttributModifikatoren(
+  char: CharakterDaten,
+  attribut: AttributName,
+  index: GameDataIndex,
+): Modifikator[] {
+  return getModifikatoren(char, index).filter(
+    (modifikator) => modifikator.ziel === attribut,
+  );
 }
 
 /** Sammelt die mechanischen Boni von Ruestung und gefuehrten Waffen. */
@@ -130,17 +253,23 @@ export function getAusruestungsEffekte(
 ): RuestungEffekte {
   const effekte: RuestungEffekte = { ...EMPTY_EFFEKTE };
 
-  const ruestung = getRuestung(char, index);
-  if (ruestung) {
-    effekte.ausweichen += readSignedBonus(ruestung.merkmal, /auf Ausweichen/);
-    effekte.agilitaet += readSignedBonus(ruestung.merkmal, /auf Agilit/);
-  }
-
-  for (const name of [char.waffen.primaer, char.waffen.sekundaer]) {
-    const waffe = name ? index.waffeByName.get(name) : undefined;
-    if (!waffe) continue;
-    effekte.ruestungswert += readSignedBonus(waffe.merkmal, /auf R.stung/);
-    effekte.ausweichen += readSignedBonus(waffe.merkmal, /auf Ausweichen/);
+  for (const modifikator of getAusrueustungsModifikatoren(char, index)) {
+    switch (modifikator.ziel) {
+      case "Ausweichen":
+        effekte.ausweichen += modifikator.wert;
+        break;
+      case "Ruestungswert":
+        effekte.ruestungswert += modifikator.wert;
+        break;
+      case "Schadensschwellen":
+        effekte.schadensschwellen += modifikator.wert;
+        break;
+      case "Agilitaet":
+        effekte.agilitaet += modifikator.wert;
+        break;
+      default:
+        break;
+    }
   }
 
   return effekte;
@@ -274,7 +403,12 @@ export function getStressMax(char: CharakterDaten): number {
   return Math.min(TRACK_MAX, STRESS_BASIS + Math.max(0, char.stressZusatz));
 }
 
-/** Attributmodifikator inklusive Ausruestungseffekten. */
+/**
+ * Attributwert inklusive aller Ausruestungs- und Charaktermodifikatoren.
+ *
+ * Betrifft alle sechs Attribute, nicht nur Agilitaet: Ruestung und Waffen
+ * koennen z. B. "alle Charakterattribute" oder einzelne Werte veraendern.
+ */
 export function getAttributModifier(
   char: CharakterDaten,
   attribut: AttributName,
@@ -282,10 +416,7 @@ export function getAttributModifier(
 ): number {
   const key = ATTRIBUT_KEY[attribut];
   const base = char.attribute[key] ?? 0;
-  if (attribut === "Agilitaet") {
-    return base + getAusruestungsEffekte(char, index).agilitaet;
-  }
-  return base;
+  return base + summiereModifikatoren(getModifikatoren(char, index), attribut);
 }
 
 export interface SchadensAusdruck {

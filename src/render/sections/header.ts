@@ -3,13 +3,18 @@
  */
 import {
   getAusweichen,
+  getKlasse,
+  getModifikatoren,
   getRang,
+  getRuestung,
   getRuestungswert,
   getSchadensschwellen,
   getStressMax,
   getTpMax,
   getUebung,
+  getUebungAusStufe,
   isValidAttributVerteilung,
+  type Modifikator,
 } from "../../logic/derived";
 import type { SheetContext } from "../context";
 import { badge, field, selectControl, stepperControl, textControl } from "../controls";
@@ -142,16 +147,114 @@ export function renderHeader(ctx: SheetContext, parent: HTMLElement): void {
   }
 }
 
+/** Formatiert Modifikatoren als je eine Zeile pro Quelle. */
+function modifikatorZeilen(modifikatoren: Modifikator[]): string[] {
+  return modifikatoren.map(
+    (modifikator) =>
+      `${modifikator.quelle}: ${modifikator.wert > 0 ? "+" : ""}${modifikator.wert}`,
+  );
+}
+
 function renderSummary(ctx: SheetContext, parent: HTMLElement): void {
   const { char, index } = ctx;
   const schwellen = getSchadensschwellen(char, index);
+  const ausweichen = getAusweichen(char, index);
+  const ruestungswert = getRuestungswert(char, index);
+  const tpMax = getTpMax(char, index);
+  const stressMax = getStressMax(char);
+  const uebung = getUebung(char);
+  const stufeUebung = getUebungAusStufe(char.stufe);
+
+  const modifikatoren = getModifikatoren(char, index);
+  const ausweichenMods = modifikatoren.filter((m) => m.ziel === "Ausweichen");
+  const ruestungMods = modifikatoren.filter((m) => m.ziel === "Ruestungswert");
+  const schwellenMods = modifikatoren.filter(
+    (m) => m.ziel === "Schadensschwellen",
+  );
+  const klasse = getKlasse(char, index);
+  const ruestung = getRuestung(char, index);
+
   const summary = parent.createDiv({ cls: "dh-summary" });
 
   badge(summary, "Rang", String(getRang(char.stufe)));
-  badge(summary, "Übung", String(getUebung(char)));
-  badge(summary, "Ausweichen", String(getAusweichen(char, index)));
-  badge(summary, "Rüstungswert", String(getRuestungswert(char, index)));
-  badge(summary, "Schwellen", `${schwellen.mittel} / ${schwellen.schwer}`);
-  badge(summary, "TP", String(getTpMax(char, index)));
-  badge(summary, "Stress", String(getStressMax(char)));
+
+  badge(
+    summary,
+    "Übung",
+    String(uebung),
+    uebung !== stufeUebung
+      ? [
+          `Aus Stufe ${char.stufe}: ${stufeUebung}`,
+          `Fortschritte: ${uebung - stufeUebung > 0 ? "+" : ""}${uebung - stufeUebung}`,
+          `Gesamt: ${uebung}`,
+        ]
+      : undefined,
+  );
+
+  badge(
+    summary,
+    "Ausweichen",
+    String(ausweichen),
+    ausweichenMods.length > 0
+      ? [
+          `Klasse ${klasse?.name ?? "–"}: ${klasse?.ausweichen ?? 0}`,
+          ...modifikatorZeilen(ausweichenMods),
+          `Gesamt: ${ausweichen}`,
+        ]
+      : undefined,
+  );
+
+  badge(
+    summary,
+    "Rüstungswert",
+    String(ruestungswert),
+    ruestungMods.length > 0
+      ? [
+          ruestung
+            ? `Rüstung ${ruestung.name}: ${ruestung.basiswert}`
+            : "Keine Rüstung",
+          ...modifikatorZeilen(ruestungMods),
+          `Gesamt: ${ruestungswert}`,
+        ]
+      : undefined,
+  );
+
+  badge(
+    summary,
+    "Schwellen",
+    `${schwellen.mittel} / ${schwellen.schwer}`,
+    schwellenMods.length > 0
+      ? [
+          `Basis: ${schwellen.basis?.mittel ?? 0} / ${schwellen.basis?.schwer ?? 0}`,
+          ...modifikatorZeilen(schwellenMods),
+          `Gesamt: ${schwellen.mittel} / ${schwellen.schwer}`,
+        ]
+      : undefined,
+  );
+
+  badge(
+    summary,
+    "TP",
+    String(tpMax),
+    char.tpZusatz > 0
+      ? [
+          `Klasse: ${klasse?.trefferpunkte ?? 6}`,
+          `Fortschritt: +${char.tpZusatz}`,
+          `Gesamt: ${tpMax}`,
+        ]
+      : undefined,
+  );
+
+  badge(
+    summary,
+    "Stress",
+    String(stressMax),
+    char.stressZusatz > 0
+      ? [
+          "Basis: 6",
+          `Fortschritt: +${char.stressZusatz}`,
+          `Gesamt: ${stressMax}`,
+        ]
+      : undefined,
+  );
 }

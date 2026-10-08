@@ -2,7 +2,7 @@
  * Typen fuer die Spieldaten aus dem Vault-Ordner `data/`.
  *
  * Die Feldnamen entsprechen exakt den Schluesseln der vorhandenen JSON-Dateien,
- * inklusive der deutschen Bezeichnungen und Sonderfaelle (z. B. `fuehrung`).
+ * inklusive der deutschen Bezeichnungen und Sonderfaelle (z. B. `führung`).
  */
 
 export type AttributName =
@@ -109,7 +109,7 @@ export interface Waffe {
   attribut: AttributName | string;
   distanz: string;
   schaden: string;
-  fuehrung: string;
+  führung: string;
   merkmal: string;
   typ: WaffenTyp;
   schadenstyp: Schadenstyp;

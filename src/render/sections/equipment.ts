@@ -89,9 +89,16 @@ function renderWeaponSlot(
       return;
     }
 
+    // Nur vorhandene Felder anzeigen; so erscheint nie ein "undefined".
+    const details = [
+      waffe.attribut,
+      waffe.distanz,
+      waffe.schaden,
+      waffe.führung,
+    ].filter((teil): teil is string => Boolean(teil));
     cell.createDiv({
       cls: "dh-field__hint",
-      text: `${waffe.attribut} · ${waffe.distanz} · ${waffe.schaden} · ${waffe.fuehrung}`,
+      text: details.join(" · "),
     });
     if (waffe.merkmal && waffe.merkmal !== "-") {
       cell.createDiv({ cls: "dh-field__hint", text: waffe.merkmal });

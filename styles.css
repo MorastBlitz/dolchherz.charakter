@@ -190,6 +190,45 @@
   font-size: var(--font-ui-medium);
 }
 
+/* Modifikatoren ---------------------------------------------------------- */
+
+/* Kennzahl, die durch Ausruestung/Fortschritt veraendert wird. */
+.dh-badge--modified {
+  border-color: var(--dh-accent);
+  box-shadow: 0 0 0 1px var(--dh-accent) inset;
+}
+
+/* Effektiver Attributwert im Stepper (Basis + Modifikatoren). */
+.dh-stepper__value.is-bonus {
+  color: var(--color-green, #2e7d32);
+}
+
+.dh-stepper__value.is-malus {
+  color: var(--dh-danger);
+}
+
+/* Info-Marker "?", der den Tooltip traegt -------------------------------- */
+
+.dh-mod-info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border: 1px solid var(--dh-border);
+  border-radius: 50%;
+  color: var(--dh-muted);
+  font-size: var(--font-ui-smaller);
+  font-weight: 600;
+  cursor: help;
+  user-select: none;
+}
+
+.dh-mod-info:hover {
+  color: var(--dh-accent);
+  border-color: var(--dh-accent);
+}
+
 /* Sektionen -------------------------------------------------------------- */
 
 .dh-section {

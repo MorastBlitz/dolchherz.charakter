@@ -5,6 +5,8 @@
  * stammen aus der Obsidian-API.
  */
 
+import { setTooltip } from "obsidian";
+
 export interface SelectOption {
   value: string;
   label: string;
@@ -122,15 +124,38 @@ export function field(
   return cell;
 }
 
+/**
+ * Haengt einen Hinweis an ein Element, der beim Ueberfahren erscheint.
+ *
+ * Verwendet ausschliesslich den nativen `setTooltip`-Mechanismus von Obsidian.
+ * Ein eigener CSS-Tooltip wuerde sich mit dem von Obsidian doppeln (einer
+ * sofort, einer verzoegert), daher gibt es hier genau eine Anzeigequelle.
+ */
+export function attachTooltip(el: HTMLElement, zeilen: string[]): HTMLElement {
+  const text = zeilen
+    .map((zeile) => zeile.trim())
+    .filter((zeile) => zeile.length > 0)
+    .join(" · ");
+  if (text.length === 0) return el;
+
+  setTooltip(el, text);
+  return el;
+}
+
 /** Kleines Label mit Wert, fuer abgeleitete Kennzahlen. */
 export function badge(
   parent: HTMLElement,
   label: string,
   value: string,
+  details?: string[],
 ): HTMLElement {
   const node = parent.createDiv({ cls: "dh-badge" });
   node.createDiv({ cls: "dh-badge__label", text: label });
   node.createDiv({ cls: "dh-badge__value", text: value });
+  if (details && details.length > 0) {
+    node.addClass("dh-badge--modified");
+    attachTooltip(node, details);
+  }
   return node;
 }
 
