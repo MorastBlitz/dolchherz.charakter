@@ -23,10 +23,15 @@ npm run build
 
 Die Tests decken `src/logic/` ab. Die Darstellung in Obsidian prüfen sie nicht.
 
-**`npm run deploy`** setzt voraus, dass der Projektordner direkt im Vault liegt. Es kopiert `main.js`, `manifest.json` und `styles.css`
-nach `../.obsidian/plugins/dolchherz-charakterbogen/` und **löscht** dort den früheren Ordner `daggerheart-character-sheet`. Hast du das
-Plugin schon aus einem Release im Ordner `dolchherz.charakter` installiert, entferne einen der beiden Ordner, sonst ist es doppelt
-vorhanden.
+**`npm run deploy`** kopiert `main.js`, `manifest.json` und `styles.css` in deinen Vault. Baue vorher mit `npm run build`. Den Vault
+sucht das Skript in dieser Reihenfolge:
+
+1. Pfad als Argument: `npm run deploy -- "/Pfad/zum/Vault"`
+2. Datei `.vaultpfad` im Projektordner, ein Pfad pro Zeile. Der erste vorhandene Vault gilt. Git ignoriert die Datei.
+3. Der Ordner, in dem das Projekt liegt
+
+Ist das Plugin dort schon installiert, aktualisiert das Skript dessen Ordner, auch wenn er anders heißt. Sonst legt es
+`.obsidian/plugins/dolchherz.charakter` an. Es löscht nichts, und deine Einstellungen in `data.json` bleiben erhalten.
 
 ## Aufbau
 

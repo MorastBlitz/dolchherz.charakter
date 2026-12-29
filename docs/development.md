@@ -23,10 +23,15 @@ npm run build
 
 The tests cover `src/logic/`. They do not check how the sheet looks in Obsidian.
 
-**`npm run deploy`** assumes that the project folder is directly inside the vault. It copies `main.js`, `manifest.json` and `styles.css`
-to `../.obsidian/plugins/dolchherz-charakterbogen/` and **deletes** the former folder `daggerheart-character-sheet` there. If you have
-already installed the plugin from a release in the folder `dolchherz.charakter`, remove one of the two folders, otherwise it exists
-twice.
+**`npm run deploy`** copies `main.js`, `manifest.json` and `styles.css` into your vault. Run `npm run build` first. The script looks for
+the vault in this order:
+
+1. Path as an argument: `npm run deploy -- "/path/to/vault"`
+2. The file `.vaultpfad` in the project folder, one path per line. The first existing vault is used. Git ignores the file.
+3. The folder that contains the project
+
+If the plugin is already installed there, the script updates its folder, even if it has a different name. Otherwise it creates
+`.obsidian/plugins/dolchherz.charakter`. It deletes nothing, and your settings in `data.json` are kept.
 
 ## Structure
 
