@@ -5,6 +5,9 @@ import { App, Plugin, PluginSettingTab, Setting } from "obsidian";
 
 import type { DaggerheartSettings } from "./settings";
 
+const REPOSITORY = "https://github.com/MorastBlitz/dolchherz.charakter";
+const HANDBUCH = `${REPOSITORY}/blob/main/docs/handbuch.md`;
+
 export interface SettingsHost {
   settings: DaggerheartSettings;
   saveSettings(): Promise<void>;
@@ -89,6 +92,22 @@ export class DaggerheartSettingTab extends PluginSettingTab {
             this.host.settings.autoApplyRankRewards = value;
             await this.host.saveSettings();
           }),
+      );
+
+    new Setting(containerEl).setName("Über dieses Plugin").setHeading();
+
+    new Setting(containerEl)
+      .setName(`Version ${this.host.manifest.version}`)
+      .setDesc("Quellcode, neue Versionen und Fehlermeldungen auf GitHub.")
+      .addButton((button) =>
+        button.setButtonText("Handbuch").onClick(() => {
+          window.open(HANDBUCH);
+        }),
+      )
+      .addButton((button) =>
+        button.setButtonText("GitHub").onClick(() => {
+          window.open(REPOSITORY);
+        }),
       );
   }
 }

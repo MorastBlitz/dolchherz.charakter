@@ -1,9 +1,10 @@
 {
   "id": "dolchherz.charakter",
   "name": "dolchherz.charakter",
-  "version": "0.1.0",
-  "minAppVersion": "1.4.0",
-  "description": "Interaktiver Dolchherz-/Daggerheart-Charakterbogen als Code-Block, mit Würfelroller, Stufenaufstieg, Inventar, Multi-Charakter-Verwaltung und Übersicht über das Ribbon.",
+  "version": "0.2.0",
+  "minAppVersion": "1.7.2",
+  "description": "Interaktiver Dolchherz-/Daggerheart-Charakterbogen als Code-Block, mit Schadensrechner, Stufenaufstieg, Domänenkarten, Inventar und Übersicht aller Charaktere.",
   "author": "MorastBlitz",
+  "authorUrl": "https://github.com/MorastBlitz",
   "isDesktopOnly": false
 }

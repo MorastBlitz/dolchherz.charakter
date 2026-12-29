@@ -3,8 +3,17 @@ import process from "process";
 import { builtinModules } from "module";
 
 const banner = `/*
-Dies ist eine gebuendelte Datei, erzeugt von esbuild.
-Der Quellcode liegt im Verzeichnis src/.
+dolchherz.charakter – https://github.com/MorastBlitz/dolchherz.charakter
+Dies ist eine gebuendelte Datei, erzeugt von esbuild. Der Quellcode liegt im Repository unter src/.
+
+Code: MIT License, Copyright (c) 2026 MorastBlitz
+https://github.com/MorastBlitz/dolchherz.charakter/blob/main/LICENSE
+
+Spielinhalte / game content (not covered by the MIT License):
+This product includes materials from the Daggerheart System Reference Document 1.0, © Critical Role, LLC.
+under the terms of the Darrington Press Community Gaming (DPCGL) License. More information can be found at
+https://www.daggerheart.com. License: https://darringtonpress.com/license/
+Modified: converted to Markdown by seansbox, translated into German and converted to data files by MorastBlitz.
 */
 `;
 

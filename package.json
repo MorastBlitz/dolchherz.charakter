@@ -1,7 +1,13 @@
 {
   "name": "dolchherz.charakter",
-  "version": "0.1.0",
-  "description": "Interaktiver Daggerheart/Dolchherz-Charakterbogen fuer Obsidian",
+  "version": "0.2.0",
+  "description": "Interaktiver Daggerheart/Dolchherz-Charakterbogen für Obsidian",
+  "homepage": "https://github.com/MorastBlitz/dolchherz.charakter#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MorastBlitz/dolchherz.charakter.git"
+  },
+  "author": "MorastBlitz",
   "main": "main.js",
   "scripts": {
     "dev": "node esbuild.config.mjs",
