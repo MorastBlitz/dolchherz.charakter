@@ -232,13 +232,20 @@ export function normalizeCharacter(raw: unknown): CharakterDaten {
   return {
     ...base,
     ...value,
-    herkunft: { ...base.herkunft, ...(value.herkunft ?? {}) },
+    herkunft: {
+      ...base.herkunft,
+      ...(value.herkunft ?? {}),
+      abstammung: aktuellerName(
+        UMBENANNTE_ABSTAMMUNGEN,
+        value.herkunft?.abstammung ?? "",
+      ),
+    },
     attribute: { ...base.attribute, ...(value.attribute ?? {}) },
     ruestung: { ...base.ruestung, ...(value.ruestung ?? {}) },
     waffen: { ...base.waffen, ...(value.waffen ?? {}) },
     domaenenkarten: {
-      ...base.domaenenkarten,
-      ...(value.domaenenkarten ?? {}),
+      auslage: aktualisiereKartennamen(value.domaenenkarten?.auslage),
+      reserve: aktualisiereKartennamen(value.domaenenkarten?.reserve),
     },
     multiklasse: { ...base.multiklasse, ...(value.multiklasse ?? {}) },
     seelentier: {
@@ -266,6 +273,30 @@ export function normalizeCharacter(raw: unknown): CharakterDaten {
     ],
     beute: [],
   };
+}
+
+/**
+ * Domaenenkarten, deren Name in den Spieldaten korrigiert wurde (alt -> neu).
+ * Boegen verweisen per Namen auf die Karten und wuerden sie sonst verlieren.
+ */
+const UMBENANNTE_KARTEN: Record<string, string> = {
+  "HEILENE HÄNDE": "HEILENDE HÄNDE",
+  "HEILEDER SCHLAG": "HEILENDER SCHLAG",
+};
+
+/** Abstammungen, deren Titel in den Spieldaten korrigiert wurde (alt -> neu). */
+const UMBENANNTE_ABSTAMMUNGEN: Record<string, string> = {
+  FungrIl: "Fungril",
+  GOBLIN: "Goblin",
+};
+
+function aktuellerName(umbenannt: Record<string, string>, name: string): string {
+  return umbenannt[name] ?? name;
+}
+
+function aktualisiereKartennamen(namen: string[] | null | undefined): string[] {
+  if (!Array.isArray(namen)) return [];
+  return namen.map((name) => aktuellerName(UMBENANNTE_KARTEN, name));
 }
 
 /** Fuellt fehlende Anzahl-Angaben in Inventareintraegen auf 1 auf. */

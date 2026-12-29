@@ -20,7 +20,8 @@ import {
   zaehleAusbildung,
 } from "../src/logic/seelentier";
 import { toggleZustand } from "../src/logic/zustaende";
-import { createCharacterTemplate } from "../src/model/character";
+import { BUNDLED_GAME_DATA } from "../src/data/bundledData";
+import { createCharacterTemplate, normalizeCharacter } from "../src/model/character";
 
 describe("Stufenaufstieg", () => {
   it("wendet auf Stufe 2 die Rang-Errungenschaft an", () => {
@@ -170,5 +171,41 @@ describe("Seelentier", () => {
 
     aendereAusbildung(char, "licht-im-dunkeln", 1);
     expect(getHoffnungMax(char)).toBe(7);
+  });
+});
+
+describe("Umbenannte Spieldaten", () => {
+  it("übernimmt alte Schreibweisen aus vorhandenen Bögen", () => {
+    const char = normalizeCharacter({
+      domaenenkarten: {
+        auslage: ["HEILENE HÄNDE", "UNANTASTBAR"],
+        reserve: ["HEILEDER SCHLAG"],
+      },
+    });
+    expect(char.domaenenkarten.auslage).toEqual(["HEILENDE HÄNDE", "UNANTASTBAR"]);
+    expect(char.domaenenkarten.reserve).toEqual(["HEILENDER SCHLAG"]);
+
+    const namen = BUNDLED_GAME_DATA.domaenenkarten.map((karte) => karte.name);
+    for (const name of [...char.domaenenkarten.auslage, ...char.domaenenkarten.reserve]) {
+      expect(namen).toContain(name);
+    }
+  });
+
+  it("übernimmt alte Schreibweisen der Abstammung", () => {
+    const titel = BUNDLED_GAME_DATA.abstammungen.map((karte) => karte.titel);
+    for (const [alt, neu] of [
+      ["FungrIl", "Fungril"],
+      ["GOBLIN", "Goblin"],
+      ["Faun", "Faun"],
+    ]) {
+      const char = normalizeCharacter({ herkunft: { abstammung: alt } });
+      expect(char.herkunft.abstammung).toBe(neu);
+      expect(titel).toContain(neu);
+    }
+  });
+
+  it("verkraftet fehlende Kartenlisten", () => {
+    const char = normalizeCharacter({ domaenenkarten: { auslage: null } });
+    expect(char.domaenenkarten).toEqual({ auslage: [], reserve: [] });
   });
 });
