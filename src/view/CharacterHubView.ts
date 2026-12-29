@@ -33,7 +33,7 @@ export class CharacterHubView extends ItemView {
   }
 
   getIcon(): string {
-    return "dices";
+    return "circle-user-round";
   }
 
   async onOpen(): Promise<void> {

@@ -31,7 +31,7 @@ You find the commands in the command palette (`Ctrl/Cmd+P`):
 
 | Command | Effect |
 | --- | --- |
-| „Charakterübersicht öffnen“ | Opens the overview, like the dice in the ribbon |
+| „Charakterübersicht öffnen“ | Opens the overview, like the head icon in the ribbon |
 | „Neuen Charakter erstellen“ | Opens the dialog for a new character |
 | „Charakterbogen-Codeblock einfügen“ | Inserts `daggerheart-sheet` at the cursor |
 | „Charakterübersicht-Codeblock einfügen“ | Inserts `daggerheart-overview` at the cursor |

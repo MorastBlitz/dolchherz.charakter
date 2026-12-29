@@ -52,7 +52,7 @@ export default class DaggerheartCharacterSheetPlugin extends Plugin {
 
     this.registerView(HUB_VIEW_TYPE, (leaf) => new CharacterHubView(leaf, this));
 
-    this.addRibbonIcon("dices", "Dolchherz: Charakterübersicht", () => {
+    this.addRibbonIcon("circle-user-round", "dolchherz.charakter", () => {
       void this.openHub();
     });
 

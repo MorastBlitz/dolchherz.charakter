@@ -27,7 +27,7 @@ Die Befehle findest du in der Befehlspalette (`Strg/Cmd+P`):
 
 | Befehl | Wirkung |
 | --- | --- |
-| Charakterübersicht öffnen | Öffnet die Übersicht, wie die Würfel im Menüband |
+| Charakterübersicht öffnen | Öffnet die Übersicht, wie der Kopf im Menüband |
 | Neuen Charakter erstellen | Öffnet den Dialog für einen neuen Charakter |
 | Charakterbogen-Codeblock einfügen | Fügt `daggerheart-sheet` an der Schreibmarke ein |
 | Charakterübersicht-Codeblock einfügen | Fügt `daggerheart-overview` an der Schreibmarke ein |

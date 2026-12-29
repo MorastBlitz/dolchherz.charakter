@@ -32,7 +32,7 @@ Zum Aktualisieren ersetzt du die drei Dateien. Deine Charaktere stehen in deinen
 
 ## Erste Schritte
 
-1. Klicke im Menüband links auf die Würfel („Dolchherz: Charakterübersicht“).
+1. Klicke im Menüband links auf den Kopf („dolchherz.charakter“). Die Charakterübersicht öffnet sich.
 2. Wähle **Neuen Charakter erstellen** und gib Name und Klasse an. **Empfohlene Werte übernehmen** füllt Attribute, Waffen, Rüstung
    und Gold passend zur Klasse aus.
 3. Die neue Notiz öffnet sich mit dem fertigen Bogen.

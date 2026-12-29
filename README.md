@@ -32,7 +32,7 @@ To update, replace the three files. Your characters are stored in your notes and
 
 ## First steps
 
-1. Click the dice in the ribbon on the left („Dolchherz: Charakterübersicht“, the character overview).
+1. Click the head icon in the ribbon on the left („dolchherz.charakter“) to open the character overview.
 2. Choose „Neuen Charakter erstellen“ (create a new character) and enter a name and class. „Empfohlene Werte übernehmen“ fills in
    the traits, weapons, armor and gold suggested for the class.
 3. The new note opens with the finished sheet.
