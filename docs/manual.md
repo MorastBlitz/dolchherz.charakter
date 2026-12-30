@@ -153,7 +153,7 @@ slots. From level 2 there is one training option per level:
 | „Charakterordner“ | `Charaktere` | Where new characters are created |
 | „Massiver Schaden“ | off | Massive damage: 4 hit points are marked from twice the Severe threshold |
 | „Rang-Errungenschaften automatisch anwenden“ | on | Applies tier achievements, see [Leveling up](#leveling-up) |
-| „Über dieses Plugin“ | | Version and links to the German manual and the repository |
+| „Über dieses Plugin“ | | Version and links to the German manual, the repository and the license |
 
 ## Your own game data
 

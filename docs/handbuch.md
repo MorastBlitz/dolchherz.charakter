@@ -150,7 +150,7 @@ gibt es je Stufe eine Ausbildung:
 | Charakterordner | `Charaktere` | Ziel für neue Charaktere |
 | Massiver Schaden | aus | Ab dem Doppelten der Schweren Schwelle werden 4 Trefferpunkte markiert |
 | Rang-Errungenschaften automatisch anwenden | an | Siehe [Stufenaufstieg](#stufenaufstieg) |
-| Über dieses Plugin | | Version und Links zu diesem Handbuch und zum Repository |
+| Über dieses Plugin | | Version und Links zu diesem Handbuch, zum Repository und zur Lizenz |
 
 ## Eigene Spieldaten
 

@@ -84,7 +84,7 @@ Key values with a colored border have been modified: hover over them to see why.
 | Using the plugin: sheet, calculations, settings, your own data, format | [Manual](docs/manual.md) | [Handbuch](docs/handbuch.md) |
 | Working on the plugin: building, tests, structure, data, releases | [Development](docs/development.md) | [Entwicklung](docs/entwicklung.md) |
 
-The settings page of the plugin links to this repository and to the German manual.
+The settings page of the plugin links to this repository, the German manual and the license.
 
 ## Status
 

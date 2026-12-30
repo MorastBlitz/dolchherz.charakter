@@ -7,6 +7,7 @@ import type { DaggerheartSettings } from "./settings";
 
 const REPOSITORY = "https://github.com/MorastBlitz/dolchherz.charakter";
 const HANDBUCH = `${REPOSITORY}/blob/main/docs/handbuch.md`;
+const LIZENZ = `${REPOSITORY}/blob/main/README.de.md#lizenz-und-rechtliches`;
 
 export interface SettingsHost {
   settings: DaggerheartSettings;
@@ -98,7 +99,9 @@ export class DaggerheartSettingTab extends PluginSettingTab {
 
     new Setting(containerEl)
       .setName(`Version ${this.host.manifest.version}`)
-      .setDesc("Quellcode, neue Versionen und Fehlermeldungen auf GitHub.")
+      .setDesc(
+        "Quellcode, neue Versionen und Fehlermeldungen auf GitHub. Code unter der MIT-Lizenz, Spielinhalte unter der DPCGL.",
+      )
       .addButton((button) =>
         button.setButtonText("Handbuch").onClick(() => {
           window.open(HANDBUCH);
@@ -107,6 +110,11 @@ export class DaggerheartSettingTab extends PluginSettingTab {
       .addButton((button) =>
         button.setButtonText("GitHub").onClick(() => {
           window.open(REPOSITORY);
+        }),
+      )
+      .addButton((button) =>
+        button.setButtonText("Lizenz").onClick(() => {
+          window.open(LIZENZ);
         }),
       );
   }

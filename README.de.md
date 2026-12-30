@@ -84,7 +84,7 @@ Umrandete Kennzahlen sind verändert: Fahre mit der Maus darüber, um zu sehen, 
 | Das Plugin benutzen: Bogen, Berechnungen, Einstellungen, eigene Daten, Format | [Handbuch](docs/handbuch.md) | [Manual](docs/manual.md) |
 | Am Plugin arbeiten: Bauen, Tests, Aufbau, Daten, Release | [Entwicklung](docs/entwicklung.md) | [Development](docs/development.md) |
 
-Die Einstellungen des Plugins verweisen auf dieses Repository und auf das Handbuch.
+Die Einstellungen des Plugins verweisen auf dieses Repository, das Handbuch und die Lizenz.
 
 ## Stand
 
